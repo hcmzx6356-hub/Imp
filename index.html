@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>IMPOSTER - لعبة المحتال متعددة اللاعبين 🔥</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .screen {
+            background: rgba(0,0,0,0.7);
+            border-radius: 40px;
+            padding: 25px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(8px);
+        }
+        h1, h2, h3 {
+            text-align: center;
+            color: #ffd966;
+            text-shadow: 0 0 5px #ff6600;
+        }
+        .join-screen {
+            text-align: center;
+        }
+        .input-group {
+            margin: 20px 0;
+        }
+        input, button {
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            border-radius: 60px;
+            border: none;
+            margin: 8px;
+        }
+        input {
+            background: #2c3e2f;
+            color: white;
+            border: 2px solid #ffd966;
+        }
+        input::placeholder {
+            color: #aaa;
+        }
+        button {
+            background: #ffb347;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 4px 0 #a05e15;
+        }
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #a05e15;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .game-layout {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .game-main {
+            flex: 2;
+            min-width: 300px;
+        }
+        .chat-sidebar {
+            flex: 1;
+            min-width: 300px;
+            background: #1a1a2e;
+            border-radius: 30px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 700px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        .chat-header {
+            color: #ffd966;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #ffd966;
+            padding-bottom: 8px;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #0f0f1a;
+            border-radius: 20px;
+        }
+        .chat-message {
+            padding: 8px 12px;
+            border-radius: 15px;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+        .chat-message.system {
+            background: #2c2c3e;
+            color: #ffc107;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        .chat-message.public {
+            background: #16213e;
+            color: #e0e0e0;
+            border-left: 3px solid #ffd966;
+        }
+        .chat-message.question {
+            background: #1a3a5c;
+            color: #90caf9;
+            border-left: 3px solid #2196f3;
+        }
+        .chat-message.answer {
+            background: #1a5c3a;
+            color: #a5d6a7;
+            border-left: 3px solid #4caf50;
+        }
+        .chat-message .sender {
+            font-weight: bold;
+            color: #ffd966;
+        }
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .chat-input-area input {
+            flex: 1;
+            margin: 0;
+            background: #0f0f1a;
+            border: 1px solid #ffd966;
+            color: white;
+        }
+        .chat-input-area button {
+            margin: 0;
+            padding: 12px 20px;
+        }
+        .players-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .player-card {
+            background: #2c3e2f;
+            border-radius: 30px;
+            padding: 15px;
+            width: 180px;
+            text-align: center;
+            border: 2px solid #ffd966;
+            position: relative;
+            transition: 0.2s;
+        }
+        .player-card.current-player {
+            background: #3e6b3a;
+            box-shadow: 0 0 0 3px #ffaa33;
+        }
+        .player-card.admin {
+            border-color: #ff4444;
+            box-shadow: 0 0 10px rgba(255,68,68,0.3);
+        }
+        .player-card.turn-active {
+            animation: pulse 1s infinite;
+            border-color: #4caf50;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76,175,80,0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(76,175,80,0); }
+            100% { box-shadow: 0 0 0 0 rgba(76,175,80,0); }
+        }
+        .player-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ffd966;
+        }
+        .player-word {
+            background: #1e1e1e;
+            padding: 12px;
+            border-radius: 20px;
+            margin: 10px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffaa66;
+        }
+        .admin-badge {
+            background: #ff4444;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        .question-area, .voting-area, .result-area {
+            background: #0f212ecc;
+            border-radius: 30px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .turn-indicator {
+            background: #4caf50;
+            color: white;
+            padding: 15px;
+            border-radius: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        .round-info {
+            background: #ff9800;
+            color: #1a1a2e;
+            padding: 10px;
+            border-radius: 20px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .ask-panel, .answer-panel {
+            background: #1e3a3a;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        .answer-panel {
+            background: #3a2a1e;
+        }
+        .answer-panel textarea {
+            width: 80%;
+            margin: 10px;
+            padding: 12px;
+            border-radius: 20px;
+            border: none;
+            background: white;
+            font-size: 1rem;
+            resize: vertical;
+        }
+        .vote-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .vote-btn {
+            background: #3c6b47;
+            color: white;
+            min-width: 100px;
+            padding: 10px 20px;
+        }
+        .vote-btn.selected {
+            background: #ffaa33;
+            color: #1a1a2e;
+        }
+        .copy-btn {
+            background: #2c6e2c;
+            box-shadow: none;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+        .start-game-btn {
+            background: #4caf50;
+            font-size: 1.3rem;
+            padding: 15px 30px;
+            margin: 10px 0;
+        }
+        .waiting-message {
+            text-align: center;
+            color: #ffaa77;
+            font-size: 1.1rem;
+            padding: 10px;
+        }
+        .question-display {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .timer {
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            color: #ff5722;
+            margin: 10px 0;
+        }
+        .warning-message {
+            background: #ff5722;
+            color: white;
+            padding: 10px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 10px 0;
+        }
+        @media (max-width: 900px) {
+            .game-layout { flex-direction: column; }
+            .chat-sidebar { height: 400px; }
+            .player-card { width: 150px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- شاشة الانضمام -->
+    <div id="joinScreen" class="screen join-screen">
+        <h1>🃏 IMPOSTER 🔥</h1>
+        <h2>لعبة المحتال متعددة اللاعبين</h2>
+        
+        <div id="firebaseStatus" style="background:#2c6e8c; padding:10px; border-radius:20px; margin-bottom:20px;">🔌 جاري الاتصال...</div>
+        
+        <div class="input-group">
+            <input type="text" id="playerNameInput" placeholder="اسمك" maxlength="15">
+        </div>
+        <div class="input-group">
+            <input type="text" id="roomCodeInput" placeholder="رمز الغرفة (اختياري)">
+        </div>
+        <button id="createRoomBtn">✨ إنشاء غرفة جديدة</button>
+        <button id="joinRoomBtn">🚪 انضم لغرفة</button>
+        
+        <footer>
+            📌 كل لاعب يسأل 3 مرات (3 جولات)<br>
+            🗳️ التصويت لمدة 60 ثانية<br>
+            💬 لا يمكن السؤال خارج الدور، وكل لاعب يرد مرة واحدة فقط
+        </footer>
+    </div>
+
+    <!-- شاشة اللعبة -->
+    <div id="gameScreen" style="display: none;">
+        <div class="game-layout">
+            <div class="game-main">
+                <div class="screen" style="padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                        <h2>🎮 غرفة: <span id="roomCodeDisplay">---</span>
+                            <button id="copyRoomCodeBtn" class="copy-btn">📋 نسخ</button>
+                        </h2>
+                        <button id="leaveRoomBtn" style="background:#aa4444;">🚪 مغادرة</button>
+                    </div>
+                    <div id="gameStatus" class="waiting-message"></div>
+                    <div class="players-grid" id="playersGrid"></div>
+                    
+                    <div id="adminControls" style="text-align: center; display: none;">
+                        <button id="startGameBtn" class="start-game-btn">🎮 بدء اللعبة</button>
+                    </div>
+                    
+                    <div id="questionSection" class="question-area" style="display: none;">
+                        <div id="roundInfo" class="round-info"></div>
+                        <div id="turnIndicator" class="turn-indicator"></div>
+                        <div id="questionHistory" class="question-display"></div>
+                        <div id="askPanel" class="ask-panel" style="display: none;">
+                            <h3>📝 دورك في السؤال</h3>
+                            <p>يجب أن تسأل: <strong id="targetPlayerName"></strong></p>
+                            <button id="askQuestionBtn">📝 طرح السؤال</button>
+                        </div>
+                        <div id="answerPanel" class="answer-panel" style="display: none;">
+                            <h3>💬 دورك في الرد</h3>
+                            <p>يسألك: <strong id="askerName"></strong></p>
+                            <textarea id="answerInput" rows="3" placeholder="اكتب ردك هنا..." maxlength="300"></textarea>
+                            <button id="sendAnswerBtn">📨 إرسال الرد</button>
+                        </div>
+                        <div id="waitingPanel" class="question-display" style="display: none;">
+                            ⏳ انتظر دورك...
+                        </div>
+                    </div>
+
+                    <div id="votingSection" class="voting-area" style="display: none;">
+                        <h3>🗳️ التصويت: من هو IMPOSTER؟</h3>
+                        <div id="timer" class="timer">00:00</div>
+                        <div id="votingStatus"></div>
+                        <div id="voteButtonsContainer" class="vote-buttons"></div>
+                        <button id="confirmVoteBtn" style="background:#ff884d;">✅ تأكيد التصويت</button>
+                    </div>
+
+                    <div id="resultSection" class="result-area" style="display: none;">
+                        <h3>🏆 النتيجة النهائية 🏆</h3>
+                        <div id="resultMessage" style="background:#000000aa; padding:20px; border-radius:30px;"></div>
+                        <button id="newGameBtn" style="margin-top:15px;">🔄 لعبة جديدة</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- شات جانبي -->
+            <div class="chat-sidebar">
+                <div class="chat-header">💬 دردشة الغرفة</div>
+                <div id="chatMessages" class="chat-messages"></div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="رسالة للجميع..." maxlength="200">
+                    <button id="sendChatBtn">📤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="importmap">
+    {
+        "imports": {
+            "firebase/app": "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js",
+            "firebase/database": "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"
+        }
+    }
+</script>
+
+<script type="module">
+    import { initializeApp } from 'firebase/app';
+    import { getDatabase, ref, set, onValue, update, remove, get, push } from 'firebase/database';
+    
+    const firebaseConfig = {
+        apiKey: "AIzaSyAZRpvlE0SzPaG-qUvKS__evtmWMk4ubzs",
+        authDomain: "mafia-game-6e09e.firebaseapp.com",
+        databaseURL: "https://mafia-game-6e09e-default-rtdb.firebaseio.com",
+        projectId: "mafia-game-6e09e",
+        storageBucket: "mafia-game-6e09e.firebasestorage.app",
+        messagingSenderId: "383621210937",
+        appId: "1:383621210937:web:ef20f2163bc9e5b2f63ee8",
+        measurementId: "G-460736R38C"
+    };
+    
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+    
+    // متغيرات اللعبة
+    let currentRoomId = null;
+    let currentPlayerId = null;
+    let currentPlayerName = null;
+    let currentPlayerIsAdmin = false;
+    let gameDataRef = null;
+    let chatRef = null;
+    let isLeaving = false;
+    let timerInterval = null;
+    
+    const commonWords = ["دجاجة", "قطة", "سيارة", "تفاحة", "قمر", "شمس", "كتاب", "كلب", "وردة", "نجمة", "بحر", "جبل"];
+    const MAX_ROUNDS = 3; // 3 جولات من الأسئلة
+    
+    // عناصر DOM
+    const joinScreen = document.getElementById('joinScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const playerNameInput = document.getElementById('playerNameInput');
+    const roomCodeInput = document.getElementById('roomCodeInput');
+    const firebaseStatus = document.getElementById('firebaseStatus');
+    
+    // اختبار الاتصال
+    async function testFirebaseConnection() {
+        try {
+            const testRef = ref(database, 'test_connection');
+            await set(testRef, { connected: true, timestamp: Date.now() });
+            firebaseStatus.innerHTML = '✅ متصل بـ Firebase بنجاح!';
+            firebaseStatus.style.background = '#2c6e2c';
+        } catch (error) {
+            firebaseStatus.innerHTML = `❌ خطأ: ${error.message}`;
+            firebaseStatus.style.background = '#aa2e2e';
+        }
+    }
+    
+    document.getElementById('createRoomBtn').onclick = async () => {
+        const name = playerNameInput.value.trim();
+        if(!name) { alert("⚠️ الرجاء إدخال اسمك"); return; }
+        const roomId = generateRoomCode();
+        await createGame(roomId, name);
+    };
+    
+    document.getElementById('joinRoomBtn').onclick = async () => {
+        const name = playerNameInput.value.trim();
+        const roomId = roomCodeInput.value.trim().toUpperCase();
+        if(!name) { alert("⚠️ الرجاء إدخال اسمك"); return; }
+        if(!roomId) { alert("⚠️ الرجاء إدخال رمز الغرفة"); return; }
+        await joinGame(roomId, name);
+    };
+    
+    function generateRoomCode() {
+        return Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
+    
+    function generatePlayerId() {
+        return 'p_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+    }
+    
+    async function createGame(roomId, playerName) {
+        const newPlayerId = generatePlayerId();
+        const gameRef = ref(database, 'games/' + roomId);
+        const snapshot = await get(gameRef);
+        
+        if (snapshot.exists()) {
+            alert("⚠️ هذه الغرفة موجودة بالفعل، جرب رمز آخر");
+            return;
+        }
+        
+        const gameState = {
+            players: {
+                [newPlayerId]: {
+                    id: newPlayerId,
+                    name: playerName,
+                    word: null,
+                    isImposter: false,
+                    isAdmin: true,
+                    joinedAt: Date.now()
+                }
+            },
+            adminId: newPlayerId,
+            status: "waiting",
+            commonWord: null,
+            imposterId: null,
+            currentRound: 1,
+            currentTurn: 0,
+            questions: [],
+            answers: [],
+            votes: {},
+            votingEndTime: null,
+            phase: "waiting",
+            playerOrder: [newPlayerId],
+            waitingForAnswer: false,
+            currentQuestion: null,
+            hasAskedInCurrentRound: {}, // لتتبع من سأل في الجولة الحالية
+            createdAt: Date.now()
+        };
+        
+        await set(ref(database, 'games/' + roomId), gameState);
+        await startGameListener(roomId, newPlayerId, playerName, true);
+    }
+    
+    async function joinGame(roomId, playerName) {
+        const gameRef = ref(database, 'games/' + roomId);
+        const snapshot = await get(gameRef);
+        const game = snapshot.val();
+        
+        if(!game) { alert("❌ الغرفة غير موجودة!"); return; }
+        if(game.status !== "waiting") { alert("❌ اللعبة بدأت بالفعل!"); return; }
+        
+        const playersCount = Object.keys(game.players).length;
+        if(playersCount >= 4) { alert("❌ الغرفة مكتملة (4 لاعبين)"); return; }
+        
+        const existingPlayer = Object.values(game.players).find(p => p.name === playerName);
+        if(existingPlayer) { alert("⚠️ هذا الاسم موجود بالفعل"); return; }
+        
+        const newPlayerId = generatePlayerId();
+        const updates = {};
+        updates[`players/${newPlayerId}`] = {
+            id: newPlayerId,
+            name: playerName,
+            word: null,
+            isImposter: false,
+            isAdmin: false,
+            joinedAt: Date.now()
+        };
+        updates.playerOrder = [...game.playerOrder, newPlayerId];
+        
+        await update(ref(database, 'games/' + roomId), updates);
+        await startGameListener(roomId, newPlayerId, playerName, false);
+    }
+    
+    async function startGameListener(roomId, playerId, playerName, isAdmin) {
+        if (gameDataRef) gameDataRef.off();
+        
+        currentRoomId = roomId;
+        currentPlayerId = playerId;
+        currentPlayerName = playerName;
+        currentPlayerIsAdmin = isAdmin;
+        
+        document.getElementById('roomCodeDisplay').innerText = roomId;
+        joinScreen.style.display = 'none';
+        gameScreen.style.display = 'block';
+        
+        gameDataRef = ref(database, 'games/' + roomId);
+        onValue(gameDataRef, (snapshot) => {
+            const game = snapshot.val();
+            if(game && !isLeaving) updateGameUI(game);
+        });
+        
+        chatRef = ref(database, 'chats/' + roomId);
+        onValue(chatRef, (snapshot) => {
+            const chats = snapshot.val();
+            if(chats) updateChatUI(chats);
+        });
+        
+        document.getElementById('copyRoomCodeBtn').onclick = () => {
+            navigator.clipboard.writeText(roomId);
+            addChatMessage({ type: 'system', text: '✅ تم نسخ رمز الغرفة', sender: 'system' });
+        };
+        
+        document.getElementById('leaveRoomBtn').onclick = async () => {
+            if(confirm("هل تريد مغادرة الغرفة؟")) {
+                isLeaving = true;
+                await leaveRoom();
+            }
+        };
+        
+        document.getElementById('sendChatBtn').onclick = () => sendChatMessage();
+        document.getElementById('chatInput').onkeypress = (e) => { if(e.key === 'Enter') sendChatMessage(); };
+        
+        document.getElementById('newGameBtn') && (document.getElementById('newGameBtn').onclick = () => resetGameInRoom());
+    }
+    
+    function updateChatUI(chats) {
+        const container = document.getElementById('chatMessages');
+        container.innerHTML = '';
+        const sorted = Object.values(chats).sort((a,b) => (a.timestamp || 0) - (b.timestamp || 0));
+        sorted.forEach(msg => {
+            const div = document.createElement('div');
+            div.className = `chat-message ${msg.type}`;
+            if(msg.type === 'system') {
+                div.innerHTML = `📢 ${msg.text}`;
+            } else if(msg.type === 'question') {
+                div.innerHTML = `<span class="sender">❓ ${msg.sender}</span> يسأل <span class="sender">${msg.to}</span>: ${msg.text}`;
+            } else if(msg.type === 'answer') {
+                div.innerHTML = `<span class="sender">💬 ${msg.sender}</span> يرد: ${msg.text}`;
+            } else {
+                div.innerHTML = `<span class="sender">💬 ${msg.sender}</span>: ${msg.text}`;
+            }
+            container.appendChild(div);
+        });
+        container.scrollTop = container.scrollHeight;
+    }
+    
+    async function sendChatMessage() {
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if(!text) return;
+        
+        const chatMsg = {
+            type: 'public',
+            sender: currentPlayerName,
+            text: text,
+            timestamp: Date.now()
+        };
+        
+        await push(ref(database, 'chats/' + currentRoomId), chatMsg);
+        input.value = '';
+    }
+    
+    function addChatMessage(msg) {
+        const chatMsg = { ...msg, timestamp: Date.now() };
+        push(ref(database, 'chats/' + currentRoomId), chatMsg);
+    }
+    
+    async function leaveRoom() {
+        if(currentRoomId && currentPlayerId) {
+            await remove(ref(database, 'games/' + currentRoomId + '/players/' + currentPlayerId));
+            const gameRef = ref(database, 'games/' + currentRoomId);
+            const snapshot = await get(gameRef);
+            const game = snapshot.val();
+            if (game && Object.keys(game.players).length === 0) {
+                await remove(ref(database, 'games/' + currentRoomId));
+                await remove(ref(database, 'chats/' + currentRoomId));
+            }
+        }
+        if (gameDataRef) gameDataRef.off();
+        if (chatRef) chatRef.off();
+        if (timerInterval) clearInterval(timerInterval);
+        
+        currentRoomId = null;
+        currentPlayerId = null;
+        isLeaving = false;
+        
+        joinScreen.style.display = 'block';
+        gameScreen.style.display = 'none';
+        roomCodeInput.value = '';
+    }
+    
+    function updateGameUI(game) {
+        if(!game) return;
+        
+        const playersList = Object.values(game.players);
+        const orderedPlayers = game.playerOrder.map(id => game.players[id]).filter(p => p);
+        const playersGrid = document.getElementById('playersGrid');
+        playersGrid.innerHTML = '';
+        
+        orderedPlayers.forEach((player, index) => {
+            const card = document.createElement('div');
+            card.className = 'player-card';
+            if(player.id === currentPlayerId) card.classList.add('current-player');
+            if(player.isAdmin) card.classList.add('admin');
+            if(game.status === 'playing' && game.currentTurn === index && !game.waitingForAnswer) {
+                card.classList.add('turn-active');
+            }
+            
+            let wordDisplay = "❓ مخفي";
+            if(player.id === currentPlayerId && player.word) {
+                wordDisplay = player.isImposter ? "⚠️ IMPOSTER ⚠️" : `🔹 ${player.word} 🔹`;
+            } else if(game.status === "finished" && player.word) {
+                wordDisplay = player.isImposter ? "🎭 محتال" : `✅ ${player.word}`;
+            }
+            
+            card.innerHTML = `
+                <div class="player-name">${escapeHtml(player.name)}</div>
+                <div class="player-word">${wordDisplay}</div>
+                ${player.isAdmin && game.status === 'waiting' ? '<div class="admin-badge">👑 المشرف</div>' : ''}
+                <div style="font-size:0.7rem; margin-top:5px;">${index === 0 ? '👤 لاعب 1' : index === 1 ? '👤 لاعب 2' : index === 2 ? '👤 لاعب 3' : '👤 لاعب 4'}</div>
+            `;
+            playersGrid.appendChild(card);
+        });
+        
+        const adminControls = document.getElementById('adminControls');
+        if(game.status === "waiting" && currentPlayerIsAdmin && orderedPlayers.length === 4) {
+            adminControls.style.display = 'block';
+            document.getElementById('startGameBtn').onclick = () => startGameByAdmin(game);
+        } else {
+            adminControls.style.display = 'none';
+        }
+        
+        if(game.status === "waiting") {
+            document.getElementById('gameStatus').innerHTML = `⏳ انتظار لاعبين... ${orderedPlayers.length}/4`;
+        }
+        
+        if(game.status === "playing") updatePlayingUI(game, orderedPlayers);
+        else if(game.status === "voting") updateVotingUI(game, orderedPlayers);
+        else if(game.status === "finished") updateFinishedUI(game);
+    }
+    
+    async function startGameByAdmin(game) {
+        const playerIds = game.playerOrder;
+        if(playerIds.length !== 4) return;
+        
+        const commonWord = commonWords[Math.floor(Math.random() * commonWords.length)];
+        const imposterIdx = Math.floor(Math.random() * 4);
+        const imposterId = playerIds[imposterIdx];
+        
+        const updates = {};
+        updates.status = "playing";
+        updates.commonWord = commonWord;
+        updates.imposterId = imposterId;
+        updates.phase = "questions";
+        updates.currentRound = 1;
+        updates.currentTurn = 0;
+        updates.waitingForAnswer = false;
+        updates.currentQuestion = null;
+        updates.questions = [];
+        updates.answers = [];
+        updates.votes = {};
+        updates.hasAskedInCurrentRound = {};
+        
+        playerIds.forEach((pid, idx) => {
+            const isImp = (pid === imposterId);
+            updates[`players/${pid}/word`] = isImp ? "IMPOSTER" : commonWord;
+            updates[`players/${pid}/isImposter`] = isImp;
+        });
+        
+        await update(ref(database, 'games/' + currentRoomId), updates);
+        addChatMessage({ type: 'system', text: '🎮 بدأت اللعبة! الكلمة المشتركة ظهرت للجميع ما عدا المحتال', sender: 'system' });
+        addChatMessage({ type: 'system', text: `📢 سيكون هناك ${MAX_ROUNDS} جولات من الأسئلة`, sender: 'system' });
+    }
+    
+    function updatePlayingUI(game, orderedPlayers) {
+        document.getElementById('questionSection').style.display = 'block';
+        document.getElementById('votingSection').style.display = 'none';
+        document.getElementById('resultSection').style.display = 'none';
+        
+        const currentRound = game.currentRound || 1;
+        const currentTurnIdx = game.currentTurn;
+        const asker = orderedPlayers[currentTurnIdx];
+        const target = orderedPlayers[(currentTurnIdx + 1) % 4];
+        
+        document.getElementById('roundInfo').innerHTML = `🔄 الجولة ${currentRound} من ${MAX_ROUNDS}`;
+        
+        // عرض تاريخ الأسئلة والأجوبة
+        let historyHtml = '<strong>📜 تاريخ الأسئلة والأجوبة:</strong><br>';
+        if (game.questions && game.questions.length > 0) {
+            for (let i = 0; i < game.questions.length; i++) {
+                const q = game.questions[i];
+                const a = game.answers[i];
+                historyHtml += `❓ ${q.from} سأل ${q.to}: "${q.text}"<br>`;
+                if (a) {
+                    historyHtml += `💬 ${a.from} رد: "${a.text}"<br>`;
+                } else {
+                    historyHtml += `⏳ في انتظار الرد...<br>`;
+                }
+                historyHtml += '<hr style="margin:5px 0;">';
+            }
+        } else {
+            historyHtml += 'لم يتم طرح أي سؤال بعد';
+        }
+        document.getElementById('questionHistory').innerHTML = historyHtml;
+        
+        document.getElementById('turnIndicator').innerHTML = `🎯 الدور الحالي: ${asker?.name || '?'} يسأل ${target?.name || '?'}`;
+        
+        // التحقق من انتظار الرد
+        if (game.waitingForAnswer) {
+            document.getElementById('askPanel').style.display = 'none';
+            document.getElementById('waitingPanel').style.display = 'block';
+            
+            // من يجب عليه الرد؟
+            if (game.currentQuestion && game.currentQuestion.to === currentPlayerName) {
+                document.getElementById('answerPanel').style.display = 'block';
+                document.getElementById('waitingPanel').style.display = 'none';
+                document.getElementById('askerName').innerText = game.currentQuestion.from;
+                
+                // إزالة المستمع القديم لتجنب التكرار
+                const sendBtn = document.getElementById('sendAnswerBtn');
+                const newSendBtn = sendBtn.cloneNode(true);
+                sendBtn.parentNode.replaceChild(newSendBtn, sendBtn);
+                
+                newSendBtn.onclick = async () => {
+                    const answerInput = document.getElementById('answerInput');
+                    const answer = answerInput.value.trim();
+                    if(!answer) { alert("⚠️ اكتب ردك أولاً"); return; }
+                    
+                    // منع الإرسال مرة أخرى
+                    newSendBtn.disabled = true;
+                    
+                    const newAnswers = [...(game.answers || []), {
+                        from: currentPlayerName,
+                        to: game.currentQuestion.from,
+                        text: answer,
+                        timestamp: Date.now()
+                    }];
+                    
+                    addChatMessage({ type: 'answer', sender: currentPlayerName, text: answer });
+                    
+                    let nextTurn = (game.currentTurn + 1) % 4;
+                    let nextRound = game.currentRound;
+                    
+                    if (nextTurn === 0) {
+                        nextRound = game.currentRound + 1;
+                    }
+                    
+                    const updates = {
+                        waitingForAnswer: false,
+                        currentQuestion: null,
+                        answers: newAnswers,
+                        currentTurn: nextTurn,
+                        currentRound: nextRound
+                    };
+                    
+                    // التحقق إذا انتهت جميع الجولات
+                    if (nextRound > MAX_ROUNDS) {
+                        updates.status = "voting";
+                        updates.phase = "voting";
+                        updates.votingEndTime = Date.now() + 60000;
+                        addChatMessage({ type: 'system', text: '🗳️ انتهت جولة الأسئلة! حان وقت التصويت (60 ثانية)', sender: 'system' });
+                    }
+                    
+                    await update(ref(database, 'games/' + currentRoomId), updates);
+                    document.getElementById('answerInput').value = '';
+                };
+            } else {
+                document.getElementById('answerPanel').style.display = 'none';
+                document.getElementById('waitingPanel').innerHTML = `⏳ في انتظار رد ${game.currentQuestion?.to || 'اللاعب'} على سؤال ${game.currentQuestion?.from || 'اللاعب'}...`;
+            }
+            return;
+        }
+        
+        // ليس في انتظار رد - نتحقق من دور السؤال
+        document.getElementById('answerPanel').style.display = 'none';
+        
+        // التحقق مما إذا كان هذا اللاعب قد سأل بالفعل في هذه الجولة
+        const hasAskedInThisRound = game.hasAskedInCurrentRound?.[currentPlayerName] === currentRound;
+        
+        if (asker && asker.id === currentPlayerId && !hasAskedInThisRound) {
+            // هذا اللاعب دوره و لم يسأل بعد في هذه الجولة
+            document.getElementById('askPanel').style.display = 'block';
+            document.getElementById('waitingPanel').style.display = 'none';
+            document.getElementById('targetPlayerName').innerText = target.name;
+            
+            // إزالة المستمع القديم
+            const askBtn = document.getElementById('askQuestionBtn');
+            const newAskBtn = askBtn.cloneNode(true);
+            askBtn.parentNode.replaceChild(newAskBtn, askBtn);
+            
+            newAskBtn.onclick = async () => {
+                const question = prompt(`📝 اسأل ${target.name}:`, "ماذا تعتقد عن الكلمة؟");
+                if(question && question.trim()) {
+                    const newQuestions = [...(game.questions || []), {
+                        from: currentPlayerName,
+                        to: target.name,
+                        text: question,
+                        timestamp: Date.now()
+                    }];
+                    
+                    addChatMessage({ type: 'question', sender: currentPlayerName, to: target.name, text: question });
+                    
+                    const newHasAsked = { ...(game.hasAskedInCurrentRound || {}) };
+                    newHasAsked[currentPlayerName] = currentRound;
+                    
+                    await update(ref(database, 'games/' + currentRoomId), {
+                        questions: newQuestions,
+                        waitingForAnswer: true,
+                        currentQuestion: {
+                            from: currentPlayerName,
+                            to: target.name,
+                            text: question,
+                            timestamp: Date.now()
+                        },
+                        hasAskedInCurrentRound: newHasAsked
+                    });
+                }
+            };
+        } else if (asker && asker.id === currentPlayerId && hasAskedInThisRound) {
+            // هذا اللاعب قد سأل بالفعل في هذه الجولة
+            document.getElementById('askPanel').style.display = 'none';
+            document.getElementById('waitingPanel').style.display = 'block';
+            document.getElementById('waitingPanel').innerHTML = `⏳ لقد قمت بالفعل بالسؤال في هذه الجولة. انتظر دورك في الجولة القادمة...`;
+        } else {
+            // ليس دوره في السؤال
+            document.getElementById('askPanel').style.display = 'none';
+            document.getElementById('waitingPanel').style.display = 'block';
+            document.getElementById('waitingPanel').innerHTML = `⏳ انتظر دور ${asker?.name || 'اللاعب'} ليسأل ${target?.name || 'اللاعب'}...`;
+        }
+    }
+    
+    function updateVotingUI(game, orderedPlayers) {
+        document.getElementById('questionSection').style.display = 'none';
+        document.getElementById('votingSection').style.display = 'block';
+        document.getElementById('resultSection').style.display = 'none';
+        
+        const votes = game.votes || {};
+        const hasVoted = votes[currentPlayerId] !== undefined;
+        const votingEndTime = game.votingEndTime;
+        
+        // تحديث المؤقت
+        if (votingEndTime && !hasVoted) {
+            const updateTimer = () => {
+                const now = Date.now();
+                const remaining = Math.max(0, votingEndTime - now);
+                const seconds = Math.floor(remaining / 1000);
+                const minutes = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                document.getElementById('timer').innerHTML = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishVotingAndShowResults(game, orderedPlayers);
+                }
+            };
+            
+            if (timerInterval) clearInterval(timerInterval);
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+        
+        if(!hasVoted && (!votingEndTime || Date.now() < votingEndTime)) {
+            let buttonsHtml = "";
+            orderedPlayers.forEach(p => {
+                buttonsHtml += `<button class="vote-btn" data-vote="${p.id}">${escapeHtml(p.name)}</button>`;
+            });
+            document.getElementById('voteButtonsContainer').innerHTML = buttonsHtml;
+            
+            let selectedVote = null;
+            document.querySelectorAll('.vote-btn').forEach(btn => {
+                btn.onclick = () => {
+                    document.querySelectorAll('.vote-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    selectedVote = btn.getAttribute('data-vote');
+                };
+            });
+            
+            document.getElementById('confirmVoteBtn').onclick = async () => {
+                if(!selectedVote) { alert("اختر لاعباً أولاً"); return; }
+                const newVotes = {...votes, [currentPlayerId]: selectedVote};
+                await update(ref(database, 'games/' + currentRoomId + '/votes'), newVotes);
+                document.getElementById('votingStatus').innerHTML = "✅ تم التصويت! انتظر النتائج...";
+                document.getElementById('voteButtonsContainer').innerHTML = "";
+                document.getElementById('confirmVoteBtn').style.display = 'none';
+                if (timerInterval) clearInterval(timerInterval);
+                
+                const allVoted = Object.keys(newVotes).length === 4;
+                if (allVoted) {
+                    finishVotingAndShowResults(game, orderedPlayers);
+                }
+            };
+        } else {
+            document.getElementById('votingStatus').innerHTML = hasVoted ? "✅ لقد قمت بالتصويت! انتظر النتائج..." : "⏳ انتهى وقت التصويت! جاري عرض النتائج...";
+            document.getElementById('voteButtonsContainer').innerHTML = "";
+            document.getElementById('confirmVoteBtn').style.display = 'none';
+            
+            if (votingEndTime && Date.now() >= votingEndTime) {
+                finishVotingAndShowResults(game, orderedPlayers);
+            }
+        }
+    }
+    
+    async function finishVotingAndShowResults(game, orderedPlayers) {
+        if (timerInterval) clearInterval(timerInterval);
+        
+        const votes = game.votes || {};
+        const voteCount = {};
+        orderedPlayers.forEach(p => { voteCount[p.id] = 0; });
+        
+        Object.values(votes).forEach(votedId => {
+            if (voteCount[votedId] !== undefined) {
+                voteCount[votedId] = (voteCount[votedId] || 0) + 1;
+            }
+        });
+        
+        let maxVotes = -1;
+        let accusedId = null;
+        let tie = false;
+        
+        for(let [pid, count] of Object.entries(voteCount)) {
+            if(count > maxVotes) {
+                maxVotes = count;
+                accusedId = pid;
+                tie = false;
+            } else if(count === maxVotes && maxVotes !== -1) {
+                tie = true;
+            }
+        }
+        
+        const imposterId = game.imposterId;
+        const imposter = game.players[imposterId];
+        const accused = game.players[accusedId];
+        
+        let resultMsg = "";
+        
+        if (tie) {
+            resultMsg = `⚖️ تعادل في التصويت! لم يتم اكتشاف المحتال هذه المرة.`;
+        } else {
+            const isCorrect = (accusedId === imposterId);
+            if (isCorrect) {
+                resultMsg = `✅ ✅ ✅ النجاح! اللاعبون اكتشفوا المحتال: ${imposter?.name || "?"} ✅ ✅ ✅`;
+            } else {
+                resultMsg = `❌ ❌ ❌ الفشل! تم اتهام ${accused?.name || "?"} خطأ، والمحتال الحقيقي هو ${imposter?.name || "?"} ❌ ❌ ❌`;
+            }
+        }
+        
+        let voteDetails = "<br><br><strong>نتائج التصويت:</strong><br>";
+        for (let [pid, count] of Object.entries(voteCount)) {
+            const player = game.players[pid];
+            if (player) {
+                voteDetails += `${player.name}: ${count} صوت${count !== 1 ? 'ات' : ''}<br>`;
+            }
+        }
+        
+        const fullResult = `${resultMsg}<br><br>📖 الكلمة المشتركة: <strong style="color:#ffaa66;">${game.commonWord}</strong><br>${voteDetails}<br>🎉 شكراً للعب! اضغط "لعبة جديدة" لبدء جولة أخرى 🎉`;
+        
+        await update(ref(database, 'games/' + currentRoomId), { 
+            status: "finished", 
+            result: { message: fullResult }
+        });
+        
+        addChatMessage({ type: 'system', text: resultMsg, sender: 'system' });
+    }
+    
+    function updateFinishedUI(game) {
+        document.getElementById('questionSection').style.display = 'none';
+        document.getElementById('votingSection').style.display = 'none';
+        document.getElementById('resultSection').style.display = 'block';
+        
+        if (game.result && game.result.message) {
+            document.getElementById('resultMessage').innerHTML = game.result.message;
+        } else {
+            const imposter = game.players[game.imposterId];
+            document.getElementById('resultMessage').innerHTML = `
+                <strong>🎉 انتهت اللعبة! 🎉</strong><br><br>
+                📖 الكلمة كانت: <strong style="color:#ffaa66;">${game.commonWord}</strong><br>
+                🎭 المحتال كان: <strong style="color:#ff6666;">${imposter?.name || "?"}</strong><br><br>
+                🎮 اضغط "لعبة جديدة" لبدء جولة أخرى
+            `;
+        }
+    }
+    
+    async function resetGameInRoom() {
+        const updates = {
+            status: "waiting",
+            commonWord: null,
+            imposterId: null,
+            currentRound: 1,
+            currentTurn: 0,
+            questions: [],
+            answers: [],
+            votes: {},
+            phase: "waiting",
+            waitingForAnswer: false,
+            currentQuestion: null,
+            votingEndTime: null,
+            hasAskedInCurrentRound: {},
+            result: null
+        };
+        
+        const playersRef = ref(database, 'games/' + currentRoomId + '/players');
+        const snapshot = await get(playersRef);
+        const players = snapshot.val();
+        
+        if(players) {
+            for(let pid in players) {
+                await update(ref(database, 'games/' + currentRoomId + '/players/' + pid), { word: null, isImposter: false });
+            }
+        }
+        
+        await update(ref(database, 'games/' + currentRoomId), updates);
+        addChatMessage({ type: 'system', text: '🔄 تم بدء جولة جديدة! المشرف يبدأ اللعبة عند اكتمال اللاعبين', sender: 'system' });
+    }
+    
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    testFirebaseConnection();
+    
+    window.addEventListener('beforeunload', () => {
+        if (currentRoomId && currentPlayerId && !isLeaving) {
+            remove(ref(database, 'games/' + currentRoomId + '/players/' + currentPlayerId));
+        }
+    });
+</script>
+</body>
+</html>
